@@ -1,1 +1,0 @@
-token = '8425491402:AAFTdvChqhwd6SygSu2D8wBUhrvVvR8P8kw'
