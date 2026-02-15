@@ -1,0 +1,95 @@
+-- создаём БД
+
+createdb -U postgres telebot
+
+--проверяем подключение:
+psql -U postgres -d telebot
+
+--создаём таблицы
+
+CREATE TABLE IF NOT EXISTS users (
+	number SERIAL PRIMARY KEY NOT NULL,
+	id_user VARCHAR(15) unique NOT null,
+	user_name VARCHAR(30) NOT NULL
+);
+
+
+CREATE TABLE IF NOT EXISTS words (
+	word_id SERIAL PRIMARY KEY NOT NULL,
+	eng_word VARCHAR(20) NOT null,
+	rus_word VARCHAR(20) NOT null,
+	id_user VARCHAR(15) NOT NULL
+);
+
+
+CREATE TABLE IF NOT EXISTS study (
+	study_id SERIAL PRIMARY KEY NOT NULL,
+	id_user VARCHAR(15) REFERENCES users(id_user) NOT null,
+	id_word INTEGER REFERENCES words(word_id),
+	count_true SMALLINT NOT null,
+	count_false SMALLINT NOT null,
+	del_word BOOLEAN NOT NULL
+);
+
+--Добавляем данные в таблицу слов
+
+INSERT INTO words (eng_word, rus_word, id_user)
+SELECT 'we', 'мы' , 0 WHERE NOT EXISTS (
+    SELECT 1 FROM words WHERE eng_word = 'we' AND rus_word = 'мы'
+);
+
+INSERT INTO words (eng_word, rus_word, id_user)
+SELECT 'our', 'наш' , 0 WHERE NOT EXISTS (
+    SELECT 1 FROM words WHERE eng_word = 'our' AND rus_word = 'наш'
+);
+
+INSERT INTO words (eng_word, rus_word, id_user)
+SELECT 'my', 'мой' , 0 WHERE NOT EXISTS (
+    SELECT 1 FROM words WHERE eng_word = 'my' AND rus_word = 'мой'
+);
+
+INSERT INTO words (eng_word, rus_word, id_user)
+SELECT 'she', 'она' , 0 WHERE NOT EXISTS (
+    SELECT 1 FROM words WHERE eng_word = 'she' AND rus_word = 'она'
+);
+
+INSERT INTO words (eng_word, rus_word, id_user)
+SELECT 'he', 'он' , 0 WHERE NOT EXISTS (
+    SELECT 1 FROM words WHERE eng_word = 'he' AND rus_word = 'он'
+);
+
+INSERT INTO words (eng_word, rus_word, id_user)
+SELECT 'they', 'они' , 0 WHERE NOT EXISTS (
+    SELECT 1 FROM words WHERE eng_word = 'they' AND rus_word = 'они'
+);
+
+INSERT INTO words (eng_word, rus_word, id_user)
+SELECT 'white', 'белый' , 0 WHERE NOT EXISTS (
+    SELECT 1 FROM words WHERE eng_word = 'white' AND rus_word = 'белый'
+);
+
+INSERT INTO words (eng_word, rus_word, id_user)
+SELECT 'black', 'чёрный' , 0 WHERE NOT EXISTS (
+    SELECT 1 FROM words WHERE eng_word = 'black' AND rus_word = 'чёрный'
+);
+
+INSERT INTO words (eng_word, rus_word, id_user)
+SELECT 'red', 'красный' , 0 WHERE NOT EXISTS (
+    SELECT 1 FROM words WHERE eng_word = 'red' AND rus_word = 'красный'
+);
+
+INSERT INTO words (eng_word, rus_word, id_user)
+SELECT 'green', 'зелёный' , 0 WHERE NOT EXISTS (
+    SELECT 1 FROM words WHERE eng_word = 'green' AND rus_word = 'зелёный'
+);
+
+INSERT INTO words (eng_word, rus_word, id_user)
+SELECT 'blue', 'синий' , 0 WHERE NOT EXISTS (
+    SELECT 1 FROM words WHERE eng_word = 'blue' AND rus_word = 'синий'
+);
+
+INSERT INTO words (eng_word, rus_word, id_user)
+SELECT 'yellow', 'жёлтый' , 0 WHERE NOT EXISTS (
+    SELECT 1 FROM words WHERE eng_word = 'yellow' AND rus_word = 'жёлтый'
+);
+
