@@ -1,6 +1,5 @@
 import random
 import psycopg2
-import main
 
 
 from datetime import datetime
@@ -18,8 +17,7 @@ bot = TeleBot(token, state_storage=state_storage)
 known_users = []  # наличие пользователя в БД
 userStep = {}  # номер пользователя в базе при добавлении слов его ID
 buttons = []
-en_word = str()
-counter = 0
+
 
 
 bot.add_custom_filter(custom_filters.StateFilter(bot))
@@ -48,6 +46,7 @@ def find_word(uid):
     sec = now.second
     for i in range(sec + 1):
         id_index = random.randint(0, len(list_rus) - 1)
+    cur.close()
     return [list_eng[id_index], list_rus[id_index], id_index, list_eng, list_id[id_index]]
 
 
@@ -95,7 +94,7 @@ def answer_result(uid, id_word, result):
                         UPDATE study SET count_false = count_false + 1  WHERE id_user = %s and id_word = %s;
                         """, (str(uid), id_word))
             conn.commit()
-
+    cur.close()
 
 def show_hint(*lines):
     return '\n'.join(lines)
@@ -116,11 +115,15 @@ class MyStates(StatesGroup):
     translate_word = State()
     another_words = State()
 
+class GlobalVar:
+    counter = 0
+    en_word = str()
+
 
 @bot.message_handler(commands=['cards', 'start'])
 def create_cards(message):
     uid = message.from_user.id
-    if main.counter == 0:
+    if GlobalVar.counter == 0:
         get_user_step(message, uid)
 
     markup = types.ReplyKeyboardMarkup(row_width=2)
@@ -170,7 +173,7 @@ def send_welcome(message: types.Message):
 
 
 def get_rus_word(message: types.Message):
-    main.en_word = message.text.lower()
+    GlobalVar.en_word = message.text.lower()
     if message.text == '':
         bot.register_next_step_handler(message, send_welcome)
     bot.send_message(chat_id=message.chat.id, text=f'Введите перевод слова: {message.text}\n'
@@ -185,17 +188,17 @@ def add_word_bd(message: types.Message):
         cur = conn.cursor()
         cur.execute("""
                             SELECT * FROM words WHERE id_user = %s and eng_word = %s and rus_word = %s;
-                            """, (str(uid), main.en_word, message.text.lower()))
+                            """, (str(uid), GlobalVar.en_word, message.text.lower()))
         if cur.fetchone() == None:
             cur.execute("""
                                 INSERT INTO words (eng_word, rus_word, id_user)  VALUES (%s, %s, %s);
-                                """, (main.en_word, message.text.lower(), str(uid)))
+                                """, (GlobalVar.en_word, message.text.lower(), str(uid)))
             conn.commit()
             cur.execute("""
                                         SELECT  COUNT(*) FROM words WHERE id_user = %s;
                                         """, (str(uid),))
             count = cur.fetchone()[0]
-            bot.send_message(chat_id=message.chat.id, text=f"Слово добавлено в словарь: {main.en_word} :"
+            bot.send_message(chat_id=message.chat.id, text=f"Слово добавлено в словарь: {GlobalVar.en_word} :"
                                                            f" {message.text.lower()} : слов в базе {count}")
             create_cards(message)
         else:
@@ -203,6 +206,7 @@ def add_word_bd(message: types.Message):
             У Вас уже есть данное слово в словаре,
             попробуйте добавить другое слово.
             Введите команду: /add)''')
+        cur.close()
     else:
         bot.send_message(chat_id=message.chat.id, text='Одно из значений пустое, поробуйте снова')
         bot.register_next_step_handler(message, send_welcome)
@@ -260,6 +264,7 @@ def delete_now(message: types.Message):
     else:
         bot.send_message(chat_id=message.chat.id, text=f"Ошибка!? Количество слов 10 или меньше"
                                                        f" Добавьте сначала новые слова")
+    cur.close()
     create_cards(message)
 
 @bot.message_handler(commands=['help'])
@@ -284,7 +289,7 @@ def send_welcome(message):
 def message_reply(message):
     text = message.text
     markup = types.ReplyKeyboardMarkup(row_width=2)
-    if main.counter == 1:
+    if GlobalVar.counter == 1:
         with bot.retrieve_data(message.from_user.id, message.chat.id) as data:
             target_word = data['target_word']
             id_word = data['id_word']
@@ -321,16 +326,17 @@ def get_user_step(message, uid):
                             """, (uid, name))
         conn.commit()
         first_words(uid)
-        main.counter = 1
+        GlobalVar.counter = 1
         bot.reply_to(message, "Привет! Давай учить английский :)")
     else:
-        if main.counter == 0:
+        if GlobalVar.counter == 0:
             bot.send_message(message.chat.id, 'С возвращением!')
-            main.counter = 1
+            GlobalVar.counter = 1
+    cur.close()
 
 
 if __name__ == '__main__':
-    main.counter = 0
+    GlobalVar.counter = 0
     conn = connect_db()
     print('Start telegram bot...')
     bot.polling()
