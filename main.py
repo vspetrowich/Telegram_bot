@@ -59,6 +59,7 @@ def first_words(uid): # при первом входе пользователь 
                      INSERT INTO words (eng_word, rus_word, id_user)  VALUES (%s, %s, %s);
                     """, (list_eng[id[0]], list_rus[id[0]], str(uid)))
         conn.commit()
+    cur.close()
 
 
 def answer_result(uid, id_word, result):
